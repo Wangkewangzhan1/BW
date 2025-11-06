@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快速报价系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0;
+        }
+        
+        .calculator {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .result {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .result-title {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .price {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .b1-price {
+            color: #9b59b6;
+        }
+        
+        .b3-price {
+            color: #e74c3c;
+        }
+        
+        .b5-price {
+            color: #27ae60;
+        }
+        
+        .explanation {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .info-panel {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: white;
+        }
+        
+        .rules {
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #f1f1f1;
+            padding-bottom: 10px;
+        }
+        
+        .rule-item {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .rule-item:before {
+            content: "•";
+            color: #3498db;
+            font-size: 20px;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        .examples {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .example {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .example:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .example-area {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .example-price {
+            font-weight: 600;
+        }
+        
+        .b1-example {
+            color: #9b59b6;
+        }
+        
+        .b3-example {
+            color: #e74c3c;
+        }
+        
+        .b5-example {
+            color: #27ae60;
+        }
+        
+        .note {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .calculator, .info-panel {
+                min-width: 100%;
+            }
+            
+            .results {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>快速报价系统</h1>
+            <div class="subtitle">输入面积，快速计算B1、B3和B5套餐价格</div>
+        </header>
+        
+        <div class="content">
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="area">请输入面积（平方米）：</label>
+                    <input type="number" id="area" step="0.01" min="0" placeholder="例如：75.5 或 85.25">
+                </div>
+                
+                <button onclick="calculatePrices()">计算价格</button>
+                
+                <div class="results">
+                    <div class="result">
+                        <div class="result-title">B1(25V2)价格</div>
+                        <div class="price b1-price" id="b1-price">0 元</div>
+                        <div class="explanation" id="b1-explanation"></div>
+                    </div>
+                    
+                    <div class="result">
+                        <div class="result-title">B3(25V2)价格</div>
+                        <div class="price b3-price" id="b3-price">0 元</div>
+                        <div class="explanation" id="b3-explanation"></div>
+                    </div>
+                    
+                    <div class="result">
+                        <div class="result-title">B5(25V2)价格</div>
+                        <div class="price b5-price" id="b5-price">0 元</div>
+                        <div class="explanation" id="b5-explanation"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="rules">
+                    <h2>计算规则</h2>
+                    <div class="rule-item"><strong>B1(25V2)：</strong>60-90平米按表格价格计算，小于60按60平米计，大于90按147720+超出面积×1216.7计算</div>
+                    <div class="rule-item"><strong>B3(25V2)：</strong>40-80平米按表格价格计算，小于40按40平米计，大于80按144180+超出面积×1492.7计算</div>
+                    <div class="rule-item"><strong>B5(25V2)：</strong>55-90平米按表格价格计算，小于55按55平米计，大于90按188980+超出面积×1607.7计算</div>
+                    <div class="rule-item">面积输入支持小数点后两位，计算时向下取整</div>
+                </div>
+                
+                <div class="examples">
+                    <h2>计算示例</h2>
+                    <div class="example">
+                        <div class="example-area">输入：75.5 平米</div>
+                        <div class="example-explanation">
+                            <span class="b1-example">B1：75平米 × 对应价格 = 132,770元</span><br>
+                            <span class="b3-example">B3：75平米 × 对应价格 = 137,280元</span><br>
+                            <span class="b5-example">B5：75平米 × 对应价格 = 168,855元</span>
+                        </div>
+                    </div>
+                    <div class="example">
+                        <div class="example-area">输入：85.25 平米</div>
+                        <div class="example-explanation">
+                            <span class="b1-example">B1：85平米 × 对应价格 = 143,120元</span><br>
+                            <span class="b3-example">B3：144,180 + 5.25×1,492.7 = 152,016.68元</span><br>
+                            <span class="b5-example">B5：85平米 × 对应价格 = 181,505元</span>
+                        </div>
+                    </div>
+                    <div class="example">
+                        <div class="example-area">输入：95.5 平米</div>
+                        <div class="example-explanation">
+                            <span class="b1-example">B1：147,720 + 5.5×1,216.7 = 154,411.85元</span><br>
+                            <span class="b3-example">B3：144,180 + 15.5×1,492.7 = 167,316.85元</span><br>
+                            <span class="b5-example">B5：188,980 + 5.5×1,607.7 = 197,822.35元</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="note">
+                    <strong>注意：</strong><br>
+                    B1套餐基础价格为147,720元(90平米)，超出部分单价为1,216.7元/平米；<br>
+                    B3套餐基础价格为144,180元(80平米)，超出部分单价为1,492.7元/平米；<br>
+                    B5套餐基础价格为188,980元(90平米)，超出部分单价为1,607.7元/平米。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // B1价格表 (60-90平米)
+        const b1PriceTable = {
+            60: 115520, 61: 116670, 62: 117820, 63: 118970, 64: 120120,
+            65: 121270, 66: 122420, 67: 123570, 68: 124720, 69: 125870,
+            70: 127020, 71: 128170, 72: 129320, 73: 130470, 74: 131620,
+            75: 132770, 76: 133920, 77: 135070, 78: 136220, 79: 137370,
+            80: 138520, 81: 139440, 82: 140360, 83: 141280, 84: 142200,
+            85: 143120, 86: 144040, 87: 144960, 88: 145880, 89: 146500,
+            90: 147720
+        };
+        
+        // B3价格表 (40-80平米)
+        const b3PriceTable = {
+            40: 111290, 41: 111405, 42: 111520, 43: 111635, 44: 111750,
+            45: 111865, 46: 111980, 47: 112095, 48: 112210, 49: 112325,
+            50: 112440, 51: 112555, 52: 112670, 53: 112785, 54: 112900,
+            55: 113015, 56: 113360, 57: 113705, 58: 114050, 59: 114395,
+            60: 114740, 61: 115660, 62: 117270, 63: 118880, 64: 120490,
+            65: 122100, 66: 123710, 67: 125320, 68: 126930, 69: 128540,
+            70: 130150, 71: 131760, 72: 133140, 73: 134520, 74: 135900,
+            75: 137280, 76: 138660, 77: 140040, 78: 141420, 79: 142800,
+            80: 144180
+        };
+        
+        // B5价格表 (55-90平米)
+        const b5PriceTable = {
+            55: 152985, 56: 153560, 57: 154135, 58: 154710, 59: 155285,
+            60: 155860, 61: 156435, 62: 157240, 63: 158045, 64: 158850,
+            65: 159655, 66: 160460, 67: 161265, 68: 162070, 69: 162875,
+            70: 163680, 71: 164715, 72: 165750, 73: 166785, 74: 167820,
+            75: 168855, 76: 169890, 77: 170925, 78: 171960, 79: 172995,
+            80: 174030, 81: 175525, 82: 177020, 83: 178515, 84: 180010,
+            85: 181505, 86: 183000, 87: 184495, 88: 185990, 89: 187485,
+            90: 188980
+        };
+        
+        function calculatePrices() {
+            // 获取输入的面积
+            const areaInput = document.getElementById('area').value;
+            const area = parseFloat(areaInput);
+            
+            // 验证输入
+            if (isNaN(area) || area < 0) {
+                alert('请输入有效的面积数值！');
+                return;
+            }
+            
+            // 计算B1价格
+            const b1Result = calculateB1Price(area);
+            // 计算B3价格
+            const b3Result = calculateB3Price(area);
+            // 计算B5价格
+            const b5Result = calculateB5Price(area);
+            
+            // 显示结果
+            document.getElementById('b1-price').textContent = `${b1Result.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} 元`;
+            document.getElementById('b1-explanation').textContent = b1Result.explanation;
+            
+            document.getElementById('b3-price').textContent = `${b3Result.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} 元`;
+            document.getElementById('b3-explanation').textContent = b3Result.explanation;
+            
+            document.getElementById('b5-price').textContent = `${b5Result.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} 元`;
+            document.getElementById('b5-explanation').textContent = b5Result.explanation;
+        }
+        
+        function calculateB1Price(area) {
+            // B1套餐价格计算
+            const basePrice = 147720;
+            const premiumPrice = 1216.7; // 元/平米
+            
+            let totalPrice = 0;
+            let explanation = '';
+            
+            if (area < 60) {
+                // 小于60平米按60平米计算
+                totalPrice = b1PriceTable[60];
+                explanation = `面积小于60平米，按60平米计算：${totalPrice.toLocaleString()}元`;
+            } else if (area <= 90) {
+                // 60-90平米，向下取整查表
+                const roundedArea = Math.floor(area);
+                totalPrice = b1PriceTable[roundedArea];
+                explanation = `${roundedArea}平米 × 对应价格 = ${totalPrice.toLocaleString()}元`;
+            } else {
+                // 大于90平米，按公式计算
+                const extraArea = parseFloat((area - 90).toFixed(2));
+                totalPrice = basePrice + extraArea * premiumPrice;
+                explanation = `147,720元 + ${extraArea}平米 × ${premiumPrice.toFixed(2)}元/平米 = ${totalPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}元`;
+            }
+            
+            return {
+                price: totalPrice,
+                explanation: explanation
+            };
+        }
+        
+        function calculateB3Price(area) {
+            // B3套餐价格计算
+            const basePrice = 144180;
+            const premiumPrice = 1298 * 1.15; // 1492.7元/平米
+            
+            let totalPrice = 0;
+            let explanation = '';
+            
+            if (area < 40) {
+                // 小于40平米按40平米计算
+                totalPrice = b3PriceTable[40];
+                explanation = `面积小于40平米，按40平米计算：${totalPrice.toLocaleString()}元`;
+            } else if (area <= 80) {
+                // 40-80平米，向下取整查表
+                const roundedArea = Math.floor(area);
+                totalPrice = b3PriceTable[roundedArea];
+                explanation = `${roundedArea}平米 × 对应价格 = ${totalPrice.toLocaleString()}元`;
+            } else {
+                // 大于80平米，按公式计算
+                const extraArea = parseFloat((area - 80).toFixed(2));
+                totalPrice = basePrice + extraArea * premiumPrice;
+                explanation = `144,180元 + ${extraArea}平米 × ${premiumPrice.toFixed(2)}元/平米 = ${totalPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}元`;
+            }
+            
+            return {
+                price: totalPrice,
+                explanation: explanation
+            };
+        }
+        
+        function calculateB5Price(area) {
+            // B5套餐价格计算
+            const basePrice = 188980;
+            const premiumPrice = 1607.7; // 元/平米
+            
+            let totalPrice = 0;
+            let explanation = '';
+            
+            if (area < 55) {
+                // 小于55平米按55平米计算
+                totalPrice = b5PriceTable[55];
+                explanation = `面积小于55平米，按55平米计算：${totalPrice.toLocaleString()}元`;
+            } else if (area <= 90) {
+                // 55-90平米，向下取整查表
+                const roundedArea = Math.floor(area);
+                totalPrice = b5PriceTable[roundedArea];
+                explanation = `${roundedArea}平米 × 对应价格 = ${totalPrice.toLocaleString()}元`;
+            } else {
+                // 大于90平米，按公式计算
+                const extraArea = parseFloat((area - 90).toFixed(2));
+                totalPrice = basePrice + extraArea * premiumPrice;
+                explanation = `188,980元 + ${extraArea}平米 × ${premiumPrice.toFixed(2)}元/平米 = ${totalPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}元`;
+            }
+            
+            return {
+                price: totalPrice,
+                explanation: explanation
+            };
+        }
+        
+        // 添加回车键支持
+        document.getElementById('area').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculatePrices();
+            }
+        });
+    </script>
+</body>
+</html>
